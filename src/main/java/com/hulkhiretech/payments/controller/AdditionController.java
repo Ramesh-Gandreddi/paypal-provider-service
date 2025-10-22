@@ -20,14 +20,5 @@ public class AdditionController {
 
         return sumResult;
     }
-     // add subtract method
-    @PostMapping("/subtract")
-    public int subtract(@RequestParam int num1, @RequestParam int num2) {
-		logger.info("num1:{}|num2:{}", num1, num2);
-		
-		int subtractResult = num1 - num2;
-		logger.info("subtractResult:{}", subtractResult);
 
-		return subtractResult;
-	}
 }
