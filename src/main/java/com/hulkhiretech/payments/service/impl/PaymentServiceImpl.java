@@ -1,11 +1,18 @@
 package com.hulkhiretech.payments.service.impl;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.hulkhiretech.payments.http.HttpRequest;
+import com.hulkhiretech.payments.http.HttpServiceEngine;
+import com.hulkhiretech.payments.paypal.res.PaypalOrder;
+import com.hulkhiretech.payments.pojo.CreateOrderReq;
+import com.hulkhiretech.payments.pojo.OrderResponse;
 import com.hulkhiretech.payments.service.TokenService;
+import com.hulkhiretech.payments.service.helper.CreateOrderHelper;
 import com.hulkhiretech.payments.service.interfaces.PaymentService;
+import com.hulkhiretech.payments.util.JsonUtil;
 
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,33 +22,36 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentServiceImpl implements PaymentService {
 
 	private final TokenService tokenService;
+	private final HttpServiceEngine httpServiceEngine;
+	private final JsonUtil jsonUtil;
+	private final CreateOrderHelper createOrderHelper;
 
 	@Override
-	public String createOrder() {
-		log.info("createOrder method called in PaymentServiceImpl");
+	public OrderResponse createOrder(CreateOrderReq createOrderReq) {
+		log.info("createOrder method called in PaymentServiceImpl || createOrderReq: {}",
+				createOrderReq);
 
 		String accessToken = tokenService.getAccessToken();
 		log.info("Access token retrieved: {}", accessToken);
 
-		/* TODO
-		 1. getAccessToken (OAuth) 
-		 2. Call paypal createOrder 
-		 3. Success/Failure/TimeOut - Proper response handling 
-		 4. What to return to your calling service (payment-processing-service) 
-		 */
 
+		HttpRequest httpRequest = createOrderHelper.prepareCreateOrderHttpRequest(createOrderReq, accessToken);
 
+		log.info("Prepared HttpRequest for OAuth: {}", httpRequest);
 
-		return "Order Created from service -" + accessToken;
+		ResponseEntity<String> successResponse = httpServiceEngine.makeHttpCall(httpRequest);
+		log.info("HTTP Response from HttpServiceEngine: {}", successResponse);
+
+		// use modelmapper to convert response body to PaypalOrder object
+
+		PaypalOrder paypalOrder = jsonUtil.fromJson(successResponse.getBody(), PaypalOrder.class);
+		log.info("Converted response to PaypalOrder: {}", paypalOrder);
+
+		// TODO Failure/TimeOut - Proper response handling 
+
+		OrderResponse orderResponse  = createOrderHelper.toOrderResponse(paypalOrder);
+		log.info("Converted OrderResponse: {}", orderResponse);
+
+		return orderResponse;
 	}
-
-	public String method2() {
-		return "method2 called";
-	}
-
-	@PostConstruct
-	public void init() {
-		log.info("PaymentServiceImpl initialized");
-	}
-
 }

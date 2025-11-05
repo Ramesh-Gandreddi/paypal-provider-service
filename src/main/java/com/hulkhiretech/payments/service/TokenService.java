@@ -12,6 +12,8 @@ import org.springframework.util.MultiValueMap;
 import com.hulkhiretech.payments.constant.Constant;
 import com.hulkhiretech.payments.http.HttpRequest;
 import com.hulkhiretech.payments.http.HttpServiceEngine;
+import com.hulkhiretech.payments.paypal.res.PaypalOAuthToken;
+import com.hulkhiretech.payments.util.JsonUtil;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,8 +36,13 @@ public class TokenService {
 	
 	@Value("${paypal.oauth.url}")
 	private String outhUrl;
+	
+	private final JsonUtil jsonUtil;
 
-
+	
+	 
+	//return access token string
+	
 	public String getAccessToken() {
 		log.info("Retrieving AccessToken from TokenService");
 
@@ -66,7 +73,13 @@ public class TokenService {
 		log.info("HTTP Response from HttpServiceEngine: {}", httpResponse);
 
 		String tokenBody = httpResponse.getBody();
-
-		return "access-token -" + tokenBody;
+		log.info("Access token retrived: {}", tokenBody);
+		
+		
+		PaypalOAuthToken token = jsonUtil.fromJson(tokenBody, PaypalOAuthToken.class);
+     	accessToken = token.getAccessToken();
+		log.info("Caching AccessToken for future use");
+		return accessToken;
+	
 	}
 }

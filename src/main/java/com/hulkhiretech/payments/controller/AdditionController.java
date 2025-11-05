@@ -19,6 +19,8 @@ public class AdditionController {
         logger.info("sumResult:{}", sumResult);
 
         return sumResult;
+        
     }
+    
 
 }
