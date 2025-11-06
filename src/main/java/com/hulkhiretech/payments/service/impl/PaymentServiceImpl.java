@@ -8,6 +8,7 @@ import com.hulkhiretech.payments.http.HttpServiceEngine;
 import com.hulkhiretech.payments.paypal.res.PaypalOrder;
 import com.hulkhiretech.payments.pojo.CreateOrderReq;
 import com.hulkhiretech.payments.pojo.OrderResponse;
+import com.hulkhiretech.payments.service.PaymentValidator;
 import com.hulkhiretech.payments.service.TokenService;
 import com.hulkhiretech.payments.service.helper.CreateOrderHelper;
 import com.hulkhiretech.payments.service.interfaces.PaymentService;
@@ -25,11 +26,18 @@ public class PaymentServiceImpl implements PaymentService {
 	private final HttpServiceEngine httpServiceEngine;
 	private final JsonUtil jsonUtil;
 	private final CreateOrderHelper createOrderHelper;
+	
+	private final PaymentValidator paymentValidator;
 
 	@Override
 	public OrderResponse createOrder(CreateOrderReq createOrderReq) {
 		log.info("createOrder method called in PaymentServiceImpl || createOrderReq: {}",
 				createOrderReq);
+		
+		paymentValidator.validateCreateOrder(createOrderReq);
+		
+		log.info("create order request validated successfully");
+			
 
 		String accessToken = tokenService.getAccessToken();
 		log.info("Access token retrieved: {}", accessToken);
