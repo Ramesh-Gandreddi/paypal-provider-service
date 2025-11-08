@@ -10,7 +10,10 @@ public enum ErrorCodeEnum {
     RETURN_URL_REQUIRED("30002", "Return URL is a required field and cannot be null or blank"), 
     INVALID_REQUEST("30003", "The request is invalid or malformed."),
     INVALID_REQUIRED("30004", "A required field is missing or invalid."),
-    CANCEL_URL_REQUIRED("30005", "Cancel URL is a required field and cannot be null or blank");
+    CANCEL_URL_REQUIRED("30005", "Cancel URL is a required field and cannot be null or blank"),
+    PAYPAL_SERVICE_UNAVAILABLE("30006", "Paypal service is currently unavailable. Please try again later."),
+	PAYPAL_ERROR("30007", "<Eroor as PayPal>"),
+	PAYPAL_UNKNOWN_ERROR("30008", "An unknown error occurred with PayPal.");
 
     private final String errorCode;
     private final String errorMessage;
